@@ -340,8 +340,7 @@ const AnimatedCloud = ({ top, durationClass, delay, scale = 1, opacity = 1, isCl
 const PixelCat = ({ flip = false }) => {
   return (
     <div
-      className={`shrink-0 z-20 flex items-end ${flip ? 'scale-x-[-1]' : ''} drop-shadow-xl`}
-      style={{ width: '64px', height: '64px', margin: '0 4px', marginBottom: '-21px' }}
+      className={`shrink-0 z-20 flex items-end ${flip ? 'scale-x-[-1]' : ''} drop-shadow-xl w-12 h-12 sm:w-16 sm:h-16 mx-1 -mb-[15px] sm:-mb-[21px]`}
     >
       <img
         src="https://i.pinimg.com/originals/a2/12/37/a21237a810f607cda747d7c6d6706915.gif"
@@ -370,43 +369,52 @@ const Timeline = ({ books, setTooltip, onClick }) => {
   if (booksByMonth.every(monthArray => monthArray.length === 0)) return null;
 
   return (
-    <div className="w-full max-w-2xl mx-auto mt-10 mb-4 px-4 z-10 relative hidden md:block">
-      <div className="flex justify-between items-end pb-2 border-b border-white/20">
-        {months.map((month, idx) => (
-          <div key={month} className="flex flex-col items-center relative w-full">
-            <div className="flex flex-col-reverse gap-1.5 mb-2 h-16 justify-start">
-              {booksByMonth[idx].map((book, bIdx) => (
-                <div
-                  key={`${book.id}-${bIdx}`}
-                  onClick={() => onClick && onClick(book)}
-                  onMouseEnter={(e) => {
-                    setTooltip({
-                      show: true,
-                      x: e.clientX,
-                      y: e.clientY,
-                      title: book.title,
-                      author: book.author,
-                      rating: book.rating,
-                      coverUrl: resolveCoverUrl(book.coverUrl)
-                    });
-                  }}
-                  onMouseMove={(e) => {
-                    setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }));
-                  }}
-                  onMouseLeave={() => {
-                    setTooltip(prev => ({ ...prev, show: false }));
-                  }}
-                  className={`w-2.5 h-2.5 rounded-full shadow-md border border-white/20 cursor-pointer hover:scale-150 transition-transform ${book.color}`}
-                  style={{ backgroundColor: book.customBgColor || undefined }}
-                ></div>
-              ))}
+    <div className="w-full max-w-2xl mx-auto mt-6 sm:mt-10 mb-2 px-4 z-10 relative">
+      <div className="w-full overflow-x-auto custom-scrollbar pb-8 pt-2">
+        <div className="min-w-[460px] sm:min-w-0 flex justify-between items-end pb-2 border-b border-white/20">
+          {months.map((month, idx) => (
+            <div key={month} className="flex flex-col items-center relative w-full">
+              <div className="flex flex-col-reverse gap-1.5 mb-2 h-16 justify-start">
+                {booksByMonth[idx].map((book, bIdx) => (
+                  <button
+                    type="button"
+                    key={`${book.id}-${bIdx}`}
+                    aria-label={toTitleCase(book.title)}
+                    onClick={() => {
+                      setTooltip(prev => ({ ...prev, show: false }));
+                      if (onClick) onClick(book);
+                    }}
+                    onMouseEnter={(e) => {
+                      if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
+                      setTooltip({
+                        show: true,
+                        x: e.clientX,
+                        y: e.clientY,
+                        title: book.title,
+                        author: book.author,
+                        rating: book.rating,
+                        coverUrl: resolveCoverUrl(book.coverUrl)
+                      });
+                    }}
+                    onMouseMove={(e) => {
+                      if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
+                      setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }));
+                    }}
+                    onMouseLeave={() => {
+                      setTooltip(prev => ({ ...prev, show: false }));
+                    }}
+                    className={`w-3 h-3 sm:w-2.5 sm:h-2.5 rounded-full shadow-md border border-white/20 cursor-pointer hover:scale-150 active:scale-125 transition-transform ${book.color}`}
+                    style={{ backgroundColor: book.customBgColor || undefined }}
+                  ></button>
+                ))}
+              </div>
+              <div className="w-px h-2 bg-white/30 absolute -bottom-2"></div>
+              <span className="text-white/50 text-[9px] font-medium uppercase tracking-widest mt-3 absolute -bottom-6">
+                {month}
+              </span>
             </div>
-            <div className="w-px h-2 bg-white/30 absolute -bottom-2"></div>
-            <span className="text-white/50 text-[9px] font-medium uppercase tracking-widest mt-3 absolute -bottom-6">
-              {month}
-            </span>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -437,9 +445,13 @@ const Book = ({ book, index, soundEnabled, setTooltip, onClick }) => {
 
   return (
     <div
-      onClick={() => onClick && onClick(book)}
+      onClick={() => {
+        setTooltip(prev => ({ ...prev, show: false }));
+        if (onClick) onClick(book);
+      }}
       onMouseEnter={(e) => {
         if (soundEnabled) playHoverNote(index);
+        if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
         setTooltip({
           show: true,
           x: e.clientX,
@@ -451,12 +463,13 @@ const Book = ({ book, index, soundEnabled, setTooltip, onClick }) => {
         });
       }}
       onMouseMove={(e) => {
+        if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
         setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }));
       }}
       onMouseLeave={() => {
         setTooltip(prev => ({ ...prev, show: false }));
       }}
-      className={`relative flex flex-col items-center justify-between rounded-t-sm shadow-[-3px_0_8px_rgba(0,0,0,0.15)] border-l border-white/10 transition-transform duration-300 hover:-translate-y-4 hover:z-20 cursor-pointer overflow-hidden ${book.color} ${book.text}`}
+      className={`relative flex flex-col items-center justify-between rounded-t-sm shadow-[-3px_0_8px_rgba(0,0,0,0.15)] border-l border-white/10 transition-transform duration-300 hover:-translate-y-4 active:-translate-y-2 hover:z-20 cursor-pointer overflow-hidden ${book.color} ${book.text}`}
       style={{
         height: `${finalHeight}px`,
         width: `${book.width}px`,
@@ -517,6 +530,53 @@ const Book = ({ book, index, soundEnabled, setTooltip, onClick }) => {
         </span>
       </div>
     </div>
+  );
+};
+
+// Cover Gallery Card Component (matches the expanded hover preview card style)
+const BookCoverCard = ({ book, index, soundEnabled, onClick }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  const resolvedUrl = resolveCoverUrl(book.coverUrl);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onClick && onClick(book)}
+      onMouseEnter={() => {
+        if (soundEnabled) playHoverNote(index);
+      }}
+      className="group flex flex-col items-center p-3 bg-[#1b1c26]/80 hover:bg-[#1b1c26]/95 backdrop-blur-md text-white rounded-xl shadow-xl border border-white/15 hover:border-white/30 transition-all duration-300 hover:-translate-y-1.5 text-center w-full cursor-pointer"
+    >
+      <div className="w-full aspect-[2/3] rounded-lg overflow-hidden bg-black/25 mb-3 flex items-center justify-center border border-white/10">
+        {resolvedUrl && !imgFailed ? (
+          <img
+            src={resolvedUrl}
+            alt={`${book.title} cover`}
+            loading="lazy"
+            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-center px-3 text-center">
+            <span className="text-white/40 text-[10px] uppercase tracking-widest">No Cover Image</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex-1 flex flex-col justify-between w-full px-1 leading-snug">
+        <div>
+          <p className="text-xs sm:text-sm font-semibold whitespace-normal break-words leading-tight">
+            {toTitleCase(book.title)}
+          </p>
+          <p className="text-[11px] text-white/70 whitespace-normal break-words mt-1">
+            by {toTitleCase(book.author)}
+          </p>
+        </div>
+        <p className="text-xs text-amber-300 mt-2 tracking-wider">
+          {renderStars(book.rating)}
+        </p>
+      </div>
+    </button>
   );
 };
 
@@ -738,7 +798,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen ${getThemeClass()} relative overflow-hidden font-sans selection:bg-white/30 flex flex-col transition-all duration-1000 ease-in-out`}>
+    <div className={`min-h-screen ${getThemeClass()} relative overflow-x-hidden font-sans selection:bg-white/30 flex flex-col transition-all duration-1000 ease-in-out`}>
       {/* Environment Effects Layer */}
       {timeOfDay === 'night' && weather !== 'rain' && weather !== 'thunderstorm' && (
         <div className="absolute inset-0 stars-bg z-0 pointer-events-none opacity-70"></div>
@@ -755,7 +815,7 @@ export default function App() {
       {/* Custom Hover Expanded Image Preview */}
       {tooltip.show && (
         <div
-          className="fixed z-[100] pointer-events-none flex flex-col items-center p-2.5 bg-[#1b1c26]/95 backdrop-blur-md text-white rounded-xl shadow-2xl border border-white/15 w-52 animate-cover-pop"
+          className="fixed z-[100] pointer-events-none hidden sm:flex flex-col items-center p-2.5 bg-[#1b1c26]/95 backdrop-blur-md text-white rounded-xl shadow-2xl border border-white/15 w-52 animate-cover-pop"
           style={{
             left: clampedTooltipX,
             top: showPreviewBelow ? tooltip.y + 24 : tooltip.y - 24,
@@ -783,64 +843,69 @@ export default function App() {
       )}
 
       {/* Navbar / Tools */}
-      <div className="absolute top-0 w-full p-4 flex flex-wrap justify-between items-center gap-3 z-50">
-        <div className="text-white/50 text-xs font-medium tracking-wider hidden sm:flex items-center gap-2 drop-shadow-sm">
-          BOOKSHELF VISUALIZER
-          <span className="opacity-50 ml-1" title={`Hermosillo Weather: ${weather}`}>
+      <header className="relative w-full px-3 py-3 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap justify-between items-stretch sm:items-center gap-2.5 sm:gap-3 z-50">
+        <div className="text-white/60 text-[11px] sm:text-xs font-medium tracking-wider flex items-center justify-between sm:justify-start gap-2 drop-shadow-sm px-1 sm:px-0">
+          <span>BOOKSHELF VISUALIZER</span>
+          <span className="opacity-70" title={`Hermosillo Weather: ${weather}`}>
             {weather === 'clear' ? '☀️' : weather === 'cloudy' ? '☁️' : weather === 'rain' ? '🌧️' : '🌩️'}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
           {/* Search Bar */}
-          <div className="relative flex-1 sm:flex-initial min-w-[180px] sm:w-56">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none" />
+          <div className="relative w-full sm:w-56">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search books, authors, months..."
-              className="w-full pl-8 pr-8 py-2 rounded-full text-xs bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder-white/50 backdrop-blur-sm border border-white/15 outline-none transition-all shadow-sm"
+              className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-9 py-2 rounded-full text-base sm:text-xs bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder-white/50 backdrop-blur-sm border border-white/15 outline-none transition-all shadow-sm"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-white/60 hover:text-white transition-colors"
                 title="Clear search"
               >
-                <X size={14} />
+                <X size={15} />
               </button>
             )}
           </div>
 
-          {/* 8-Bit Synthesizer Toggle */}
-          <button
-            onClick={handleToggleBgm}
-            className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium backdrop-blur-sm transition-all flex items-center gap-2 border shadow-sm ${
-              bgmEnabled
-                ? 'bg-amber-400/25 text-amber-100 border-amber-300/40'
-                : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:text-white'
-            }`}
-            title="Toggle 8-Bit Chiptune Melody"
-          >
-            <Music size={15} className={bgmEnabled ? 'animate-bounce' : ''} />
-            {bgmEnabled ? '8-Bit On' : '8-Bit Off'}
-          </button>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {/* 8-Bit Synthesizer Toggle */}
+            <button
+              type="button"
+              onClick={handleToggleBgm}
+              className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 justify-center px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium backdrop-blur-sm transition-all flex items-center gap-2 border shadow-sm ${
+                bgmEnabled
+                  ? 'bg-amber-400/25 text-amber-100 border-amber-300/40'
+                  : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+              title="Toggle 8-Bit Chiptune Melody"
+            >
+              <Music size={15} className={bgmEnabled ? 'animate-bounce' : ''} />
+              {bgmEnabled ? '8-Bit On' : '8-Bit Off'}
+            </button>
 
-          {/* Hover Notes Toggle */}
-          <button
-            onClick={handleToggleSound}
-            className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium backdrop-blur-sm transition-all flex items-center gap-2 border shadow-sm ${
-              soundEnabled
-                ? 'bg-white/20 text-white border-white/20'
-                : 'bg-white/5 text-white/50 border-white/5 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            {soundEnabled ? 'Sound On' : 'Sound Off'}
-          </button>
+            {/* Hover Notes Toggle */}
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 justify-center px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium backdrop-blur-sm transition-all flex items-center gap-2 border shadow-sm ${
+                soundEnabled
+                  ? 'bg-white/20 text-white border-white/20'
+                  : 'bg-white/5 text-white/50 border-white/5 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              {soundEnabled ? 'Sound On' : 'Sound Off'}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* Animated Background Clouds Layer */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
@@ -862,20 +927,20 @@ export default function App() {
       </div>
 
       {/* Scene Content */}
-      <div className="flex-1 flex flex-col items-center justify-center relative mt-20 lg:mt-0 z-10">
-        <div className="text-center z-10 mb-16 relative">
-          <h2 className="text-white/80 text-sm tracking-[0.3em] font-medium uppercase mb-3 drop-shadow-sm">
+      <div className="flex-1 flex flex-col items-center justify-center relative pt-6 sm:pt-10 z-10">
+        <div className="text-center z-10 mb-8 sm:mb-14 px-4 relative">
+          <h2 className="text-white/80 text-xs sm:text-sm tracking-[0.3em] font-medium uppercase mb-2 sm:mb-3 drop-shadow-sm">
             A Year In
           </h2>
-          <h1 className="text-white text-5xl md:text-7xl font-serif tracking-wide drop-shadow-md" style={{ fontFamily: 'Georgia, serif' }}>
+          <h1 className="text-white text-4xl sm:text-5xl md:text-7xl font-serif tracking-wide drop-shadow-md" style={{ fontFamily: 'Georgia, serif' }}>
             BOOKS OF 2026
           </h1>
         </div>
 
-        {/* Shelf Area */}
-        <div className="relative w-full max-w-[95%] overflow-x-auto pb-8 pt-12 custom-scrollbar">
-          <div className="min-w-max mx-auto px-12 md:px-24 flex flex-col items-center">
-            <div className="flex items-end justify-center relative z-10 px-4 min-h-[320px]">
+        {/* Horizontally Scrollable Shelf Area */}
+        <div className="relative w-full max-w-full sm:max-w-[95%] overflow-x-auto pb-6 pt-6 sm:pt-12 custom-scrollbar touch-pan-x">
+          <div className="min-w-max mx-auto px-5 sm:px-12 md:px-24 flex flex-col items-center">
+            <div className="flex items-end justify-center relative z-10 px-2 sm:px-4 min-h-[260px] sm:min-h-[320px]">
               {isLoading ? (
                 <div className="flex items-center justify-center h-full w-full absolute pb-10">
                   <div className="text-white/50 text-sm tracking-[0.2em] font-medium animate-pulse">
@@ -886,8 +951,9 @@ export default function App() {
                 <div className="flex flex-col items-center justify-center pb-12 text-white/70 text-sm gap-2">
                   <p>No books match &ldquo;{searchQuery}&rdquo;</p>
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-xs underline text-white/80 hover:text-white"
+                    className="text-xs underline text-white/80 hover:text-white py-1 px-2"
                   >
                     Reset search
                   </button>
@@ -914,75 +980,108 @@ export default function App() {
             <div className="w-[105%] h-2.5 bg-[#192b5e] rounded-full shadow-lg relative z-0 -mt-[1px]">
               <div className="absolute top-full left-4 right-4 h-4 bg-black/10 blur-sm rounded-b-full"></div>
             </div>
-
-            <div className="mt-8 flex flex-col items-center w-full">
-              {/* Reading Timeline */}
-              <Timeline books={filteredBooks} setTooltip={setTooltip} onClick={setSelectedBook} />
-
-              {/* Dynamic Stats Row */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:gap-4 text-white/50 text-xs font-medium tracking-widest uppercase mb-2 drop-shadow-sm">
-                <span>{filteredBooks.length} {filteredBooks.length === 1 ? 'Book' : 'Books'}</span>
-                {filteredBooks.length > 0 && (
-                  <>
-                    <span className="opacity-40 text-[10px]">●</span>
-                    <span>{totalPages.toLocaleString()} Pages</span>
-                    <span className="opacity-40 text-[10px]">●</span>
-                    <span className="flex items-center gap-1">{averageRating} <span className="text-[10px] -mt-0.5">★</span> Avg</span>
-                  </>
-                )}
-              </div>
-
-              {/* La Tregua Legend */}
-              <div className="flex items-center gap-2 mt-1 mb-2">
-                <img
-                  src="./la-tregua-sticker.png"
-                  alt="La Tregua Sticker"
-                  className="w-5 h-5 rounded-full drop-shadow-md cursor-pointer hover:ring-2 hover:ring-white/50 hover:scale-110 transition-all"
-                  onClick={() => setShowStickerModal(true)}
-                  title="View full sticker"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.style.display = 'none';
-                  }}
-                />
-                <span className="text-white/60 text-xs font-medium tracking-wide italic">
-                  Forma parte de: La Tregua Polígono de Lectura
-                </span>
-              </div>
-
-              {/* Profile Links */}
-              <div className="flex gap-4 mt-3">
-                <a
-                  href="https://www.goodreads.com/user/show/70849724-artemisa"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white/5 hover:bg-white/10 text-white/70 hover:text-white px-4 py-2 rounded-full text-xs font-medium backdrop-blur-sm transition-all border border-white/10 flex items-center gap-2 shadow-sm"
-                >
-                  📚 Goodreads
-                </a>
-                <a
-                  href="https://pagebound.co/users/arteyescas"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white/5 hover:bg-white/10 text-white/70 hover:text-white px-4 py-2 rounded-full text-xs font-medium backdrop-blur-sm transition-all border border-white/10 flex items-center gap-2 shadow-sm"
-                >
-                  ✨ Pagebound
-                </a>
-              </div>
-            </div>
           </div>
         </div>
+
+        {/* Subtle Mobile Swipe Hint */}
+        {!isLoading && filteredBooks.length > 0 && (
+          <p className="sm:hidden text-white/45 text-[10px] tracking-[0.2em] uppercase mt-1 mb-2">
+            ← Swipe shelf • Tap any book →
+          </p>
+        )}
+
+        {/* Centered Timeline, Stats & Links (stays fixed to viewport width on mobile) */}
+        <div className="w-full max-w-4xl mx-auto px-4 mt-4 sm:mt-6 flex flex-col items-center">
+          {/* Reading Timeline */}
+          <Timeline books={filteredBooks} setTooltip={setTooltip} onClick={setSelectedBook} />
+
+          {/* Dynamic Stats Row */}
+          <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-white/60 text-[11px] sm:text-xs font-medium tracking-widest uppercase mb-2 drop-shadow-sm">
+            <span>{filteredBooks.length} {filteredBooks.length === 1 ? 'Book' : 'Books'}</span>
+            {filteredBooks.length > 0 && (
+              <>
+                <span className="opacity-40 text-[10px]">●</span>
+                <span>{totalPages.toLocaleString()} Pages</span>
+                <span className="opacity-40 text-[10px]">●</span>
+                <span className="flex items-center gap-1">{averageRating} <span className="text-[10px] -mt-0.5">★</span> Avg</span>
+              </>
+            )}
+          </div>
+
+          {/* La Tregua Legend */}
+          <div className="flex items-center justify-center text-center gap-2 mt-1 mb-2 px-2">
+            <img
+              src="./la-tregua-sticker.png"
+              alt="La Tregua Sticker"
+              className="w-5 h-5 shrink-0 rounded-full drop-shadow-md cursor-pointer hover:ring-2 hover:ring-white/50 hover:scale-110 transition-all"
+              onClick={() => setShowStickerModal(true)}
+              title="View full sticker"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.style.display = 'none';
+              }}
+            />
+            <span className="text-white/65 text-xs font-medium tracking-wide italic">
+              Forma parte de: La Tregua Polígono de Lectura
+            </span>
+          </div>
+
+          {/* Profile Links */}
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mt-3">
+            <a
+              href="https://www.goodreads.com/user/show/70849724-artemisa"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[38px] bg-white/5 hover:bg-white/10 text-white/75 hover:text-white px-4 py-2 rounded-full text-xs font-medium backdrop-blur-sm transition-all border border-white/10 flex items-center gap-2 shadow-sm"
+            >
+              📚 Goodreads
+            </a>
+            <a
+              href="https://pagebound.co/users/arteyescas"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[38px] bg-white/5 hover:bg-white/10 text-white/75 hover:text-white px-4 py-2 rounded-full text-xs font-medium backdrop-blur-sm transition-all border border-white/10 flex items-center gap-2 shadow-sm"
+            >
+              ✨ Pagebound
+            </a>
+          </div>
+        </div>
+
+        {/* Book Covers Grid Section */}
+        {!isLoading && filteredBooks.length > 0 && (
+          <section className="w-full max-w-6xl mx-auto px-3 sm:px-8 pt-10 pb-12 z-10">
+            <div className="flex items-center justify-center gap-4 mb-6 sm:mb-8">
+              <div className="h-px flex-1 max-w-[120px] bg-white/20"></div>
+              <h2 className="text-white/75 text-xs tracking-[0.3em] font-medium uppercase drop-shadow-sm">
+                Cover Gallery
+              </h2>
+              <div className="h-px flex-1 max-w-[120px] bg-white/20"></div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
+              {filteredBooks.map((book, index) => (
+                <BookCoverCard
+                  key={`grid-${book.id}`}
+                  book={book}
+                  index={index}
+                  soundEnabled={soundEnabled}
+                  onClick={setSelectedBook}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Author Reference / Credits */}
-      <div className="absolute bottom-4 left-4 z-50 text-white/50 text-[10px] sm:text-xs font-medium flex flex-col gap-1 drop-shadow-sm">
+      <footer className="w-full px-6 py-5 z-20 text-white/50 text-[10px] sm:text-xs font-medium flex flex-col items-center text-center sm:items-start sm:text-left gap-1.5 drop-shadow-sm">
         <p>
           Original Creator:{' '}
           <a href="https://twitter.com/axayagrawal" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white transition-colors">
             @axayagrawal
           </a>
         </p>
-        <div className="flex flex-col sm:flex-row gap-1 sm:gap-3">
+        <div className="flex flex-row gap-3">
           <a
             href="https://axayagrawal.com/playground"
             target="_blank"
@@ -1000,33 +1099,35 @@ export default function App() {
             How it was done
           </a>
         </div>
-      </div>
+      </footer>
 
       {/* Book Cover Modal */}
       {selectedBook && (
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 pt-14"
           onClick={() => setSelectedBook(null)}
         >
           <div
-            className="relative max-w-sm md:max-w-md w-full flex flex-col items-center"
+            className="relative max-w-xs sm:max-w-sm md:max-w-md w-full flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               onClick={() => setSelectedBook(null)}
-              className="absolute -top-12 right-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
+              className="absolute -top-12 right-0 text-white/80 hover:text-white bg-white/15 hover:bg-white/25 rounded-full p-2.5 transition-colors"
+              aria-label="Close modal"
             >
-              <X size={24} />
+              <X size={22} />
             </button>
 
             {selectedBook.coverUrl ? (
               <img
                 src={resolveCoverUrl(selectedBook.coverUrl)}
                 alt={`${selectedBook.title} cover`}
-                className="w-full max-h-[80vh] object-contain rounded-md shadow-2xl"
+                className="w-full max-h-[65vh] sm:max-h-[75vh] object-contain rounded-lg shadow-2xl"
               />
             ) : (
-              <div className="w-64 h-96 bg-[#2a2b38] flex flex-col items-center justify-center rounded-md shadow-2xl border border-white/10 p-6 text-center">
+              <div className="w-64 h-80 sm:h-96 bg-[#2a2b38] flex flex-col items-center justify-center rounded-lg shadow-2xl border border-white/10 p-6 text-center">
                 <div className="w-16 h-16 mb-4 opacity-20 bg-white rounded-full flex items-center justify-center">
                   <span className="text-2xl text-[#2a2b38]">?</span>
                 </div>
@@ -1034,6 +1135,18 @@ export default function App() {
                 <p className="text-white font-bold mt-2 font-serif">{selectedBook.title}</p>
               </div>
             )}
+
+            <div className="mt-4 text-center px-2">
+              <p className="text-white text-sm sm:text-base font-semibold leading-snug">
+                {toTitleCase(selectedBook.title)}
+              </p>
+              <p className="text-white/70 text-xs sm:text-sm mt-0.5">
+                by {toTitleCase(selectedBook.author)}
+              </p>
+              <p className="text-amber-300 text-sm mt-1 tracking-wider">
+                {renderStars(selectedBook.rating)}
+              </p>
+            </div>
           </div>
         </div>
       )}
