@@ -774,10 +774,10 @@ export default function App() {
               <span className="text-white/40 text-[10px] uppercase tracking-widest">No Cover Image</span>
             </div>
           )}
-          <div className="text-center leading-snug w-full">
-            <p className="text-xs font-semibold truncate">{toTitleCase(tooltip.title)}</p>
-            <p className="text-[11px] text-white/70 truncate">by {toTitleCase(tooltip.author)}</p>
-            <p className="text-[11px] text-amber-300 mt-0.5 tracking-wider">{renderStars(tooltip.rating)}</p>
+          <div className="text-center leading-snug w-full px-1">
+            <p className="text-xs font-semibold whitespace-normal break-words leading-tight">{toTitleCase(tooltip.title)}</p>
+            <p className="text-[11px] text-white/70 whitespace-normal break-words mt-0.5">by {toTitleCase(tooltip.author)}</p>
+            <p className="text-[11px] text-amber-300 mt-1 tracking-wider">{renderStars(tooltip.rating)}</p>
           </div>
         </div>
       )}
