@@ -369,12 +369,12 @@ const Timeline = ({ books, setTooltip, onClick }) => {
   if (booksByMonth.every(monthArray => monthArray.length === 0)) return null;
 
   return (
-    <div className="w-full max-w-2xl mx-auto mt-6 sm:mt-10 mb-2 px-4 z-10 relative">
-      <div className="w-full overflow-x-auto custom-scrollbar pb-8 pt-2">
-        <div className="min-w-[460px] sm:min-w-0 flex justify-between items-end pb-2 border-b border-white/20">
+    <div className="w-full max-w-2xl mx-auto mt-6 sm:mt-10 mb-2 px-1 sm:px-4 z-10 relative">
+      <div className="w-full pb-7 pt-2">
+        <div className="w-full grid grid-cols-12 items-end pb-2 border-b border-white/20">
           {months.map((month, idx) => (
-            <div key={month} className="flex flex-col items-center relative w-full">
-              <div className="flex flex-col-reverse gap-1.5 mb-2 h-16 justify-start">
+            <div key={month} className="flex flex-col items-center relative w-full min-w-0">
+              <div className="flex flex-col-reverse gap-1 sm:gap-1.5 mb-2 h-16 justify-start items-center">
                 {booksByMonth[idx].map((book, bIdx) => (
                   <button
                     type="button"
@@ -403,13 +403,13 @@ const Timeline = ({ books, setTooltip, onClick }) => {
                     onMouseLeave={() => {
                       setTooltip(prev => ({ ...prev, show: false }));
                     }}
-                    className={`w-3 h-3 sm:w-2.5 sm:h-2.5 rounded-full shadow-md border border-white/20 cursor-pointer hover:scale-150 active:scale-125 transition-transform ${book.color}`}
+                    className={`w-2.5 h-2.5 rounded-full shadow-md border border-white/20 cursor-pointer hover:scale-150 active:scale-125 transition-transform ${book.color}`}
                     style={{ backgroundColor: book.customBgColor || undefined }}
                   ></button>
                 ))}
               </div>
               <div className="w-px h-2 bg-white/30 absolute -bottom-2"></div>
-              <span className="text-white/50 text-[9px] font-medium uppercase tracking-widest mt-3 absolute -bottom-6">
+              <span className="text-white/50 text-[8px] sm:text-[9px] font-medium uppercase tracking-normal sm:tracking-widest mt-3 absolute -bottom-6">
                 {month}
               </span>
             </div>
